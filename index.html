@@ -315,7 +315,7 @@ textarea{background:#fff;border:2px solid #e8cf7a;color:var(--ink)}
 .meter .lab.goal span:last-child{flex:none;color:#0f9d4a;font-size:13px}
 .meter .fill.goal{background:linear-gradient(90deg,#5fe08a,#2fbf5f);transition:width .25s linear}
 
-/* bills pour down behind the main one during a Money Rush (lightning during Tap Fever); decoration only */
+/* bills pour down behind the main one during a Cash Frenzy (lightning during Tap Fever); decoration only */
 .fallbill{position:absolute;top:-60px;z-index:1;pointer-events:none;line-height:1;font-style:normal;animation:fall linear forwards;filter:drop-shadow(0 3px 0 rgba(15,50,28,.35))}
 .billwrap{z-index:2}
 /* full-screen ceremony the first time a maker is ever unlocked */
@@ -344,6 +344,7 @@ textarea{background:#fff;border:2px solid #e8cf7a;color:var(--ink)}
 @keyframes giftpulse{to{transform:scale(1.08);box-shadow:0 3px 0 var(--hotd),0 0 18px #fff}}
 @media (prefers-reduced-motion:reduce){.iconbtn.ready{animation:none}}
 [hidden]{display:none!important}
+@media (max-width:820px){.mg{display:none}}
 @media (max-width:820px){.app{grid-template-rows:auto minmax(400px,58%) minmax(0,1fr)}.count{padding:6px 14px}.count .n{font-size:30px}.lvl{margin-top:5px}.meter{padding:5px 12px 7px;margin-bottom:6px}.meter .lab.goal{margin-top:5px}.meter .bar{height:10px}}
 /* makers 6+ are special: magic, cosmic, legendary */
 .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.14em;padding:1px 8px;border-radius:999px;background:var(--d);color:#fff;margin-bottom:3px}
@@ -398,6 +399,7 @@ body::before{content:"";position:fixed;z-index:-1;left:50%;bottom:0;transform:tr
     <div class="logo">Stack<b>pop</b></div>
     <div class="ticker" id="ticker" aria-live="off">Welcome to Stackpop. Tap the bill.</div>
     <button class="iconbtn" id="giftBtn">🎁 Invite</button>
+    <button class="iconbtn" id="moreBtn" aria-label="More games">🎮<span class="mg"> More games</span></button>
     <button class="iconbtn" id="soundBtn" aria-label="Toggle sound">SFX</button>
   </header>
 
@@ -915,7 +917,7 @@ function catchDrop(b){
   const now=performance.now(), roll=Math.random(), ef=earlyF();
   if(roll<0.42-0.12*ef){
     RT.rushUntil=Math.max(now,RT.rushUntil)+45000*D.dropLen;
-    banner('MONEY RUSH!','5x everything'); toast('Money Rush!','Everything earns 5x for '+Math.round(45*D.dropLen)+' seconds.');
+    banner('CASH FRENZY!','5x everything'); toast('Cash Frenzy!','Everything earns 5x for '+Math.round(45*D.dropLen)+' seconds.');
   }else if(roll<0.78+0.05*ef){
     const goal=ef>0?nextGoal():null;                          // early jackpots cover a quarter of whatever you are saving for
     const g=Math.max(50,Math.min(S.pops*0.15,D.lpsBase*600)+D.lpsBase*30,goal?goal.c*0.25*ef:0)*(S.perks.lucky?2:1);
@@ -1160,7 +1162,7 @@ function refreshCounter(){
   $('lps').textContent='$'+fmt(lpsNow(),true)+' per second';
   $('rushLab').textContent=RT.combo>=5?'COMBO '+RT.combo+'  ·  NEXT REWARD AT '+RT.comboNext:'RUSH METER'; $('rushfill').style.width=RT.meter+'%'; $('rushx').textContent=meterMult().toFixed(1)+'x';
   const now=performance.now(), bf=$('buffs'); $('stage').classList.toggle('rush',rushOn()||feverOn());
-  const want=[]; if(rushOn()) want.push('MONEY RUSH 5x  '+Math.ceil((RT.rushUntil-now)/1000)+'s');
+  const want=[]; if(rushOn()) want.push('CASH FRENZY 5x  '+Math.ceil((RT.rushUntil-now)/1000)+'s');
   if(feverOn()) want.push('TAP FEVER 30x  '+Math.ceil((RT.feverUntil-now)/1000)+'s');
   while(bf.children.length>want.length) bf.lastChild.remove();
   while(bf.children.length<want.length) bf.append(el('div','buff'));
@@ -1223,7 +1225,7 @@ const shareLink=()=>location.origin+location.pathname+'?ref='+S.ref;
 function openInvite(){
   const g=Math.max(250,D.lpsBase*600);
   modal('Invite a friend',['Send Stackpop to a friend. You get a gift every time you share, and your friend starts with a gift too.',
-    shareReady()?{big:'+$'+fmt(g)+' and a Money Rush'}:'Your next share gift is ready in '+fmtTime((SHARE_CD-(Date.now()-S.lastShare))/1000)+'. You can still share now.'],
+    shareReady()?{big:'+$'+fmt(g)+' and a Cash Frenzy'}:'Your next share gift is ready in '+fmtTime((SHARE_CD-(Date.now()-S.lastShare))/1000)+'. You can still share now.'],
     [{label:'Share Stackpop',fn:()=>doShare(g)},{label:'Later',cls:'plain'}]);
 }
 async function doShare(g){
@@ -1232,14 +1234,18 @@ async function doShare(g){
   try{ if(navigator.share){ await navigator.share({title:'Stackpop',text,url}); ok=true; } }catch(e){ if(e&&e.name==='AbortError') return; }
   if(!ok){ try{ await navigator.clipboard.writeText(text+url); toast('Link copied.','Paste it to a friend.'); }catch(e){ modal('Copy this link',[url],[{label:'Done'}]); } ok=true; }
   if(ok&&shareReady()){ S.lastShare=Date.now(); S.shares++; earn(g); RT.rushUntil=Math.max(performance.now(),RT.rushUntil)+60000;
-    banner('THANK YOU!','+$'+fmt(g)+' and a Money Rush'); confettiRain(120); flash(); sfx.level(); bump(); RT.dirty=true; saveLocal(); }
+    banner('THANK YOU!','+$'+fmt(g)+' and a Cash Frenzy'); confettiRain(120); flash(); sfx.level(); bump(); RT.dirty=true; saveLocal(); }
 }
 $('giftBtn').addEventListener('click',openInvite);
+// cross-links to the studio's other games; each opens in a new tab so this game keeps running
+const openGame=u=>()=>{ try{ window.open(u,'_blank','noopener'); }catch(e){} };
+$('moreBtn').addEventListener('click',()=>modal('More games',['More free idle clickers from Pop Tap Games. They open in a new tab.'],
+  [{label:'🍭 Swirlpop',fn:openGame('https://poptapgames.github.io/swirlpop/')},{label:'💎 Gempop',fn:openGame('https://poptapgames.github.io/gempop/')},{label:'Close',cls:'plain'}]));
 function friendGift(isNew){                       // arriving through a friend's link
   try{ const ref=new URLSearchParams(location.search).get('ref');
     if(!ref||!isNew||!/^[a-z0-9]{4,12}$/i.test(ref)||ref===S.ref) return;
     earn(500); RT.rushUntil=performance.now()+300000;
-    setTimeout(()=>modal('A friend sent you a gift',['Welcome to Stackpop. You start ahead of everyone else.',{big:'+$500 and a 5 minute Money Rush'}],[{label:'Start tapping'}]),500);
+    setTimeout(()=>modal('A friend sent you a gift',['Welcome to Stackpop. You start ahead of everyone else.',{big:'+$500 and a 5 minute Cash Frenzy'}],[{label:'Start tapping'}]),500);
   }catch(e){}
 }
 
